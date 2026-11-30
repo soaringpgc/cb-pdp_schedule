@@ -65,43 +65,42 @@
 <h3 align:left>Setup Sessions</h3>
 
 <p style="max-width:600px;">
-If no dates have been set up for this year, Session 1 start will default to the First Saturday in April. 
-Session 3 end will default to the last Sunday in November. Session 2 start and session 3 start will be calculated. 
-Adjust dates as necessary. Select days of the week to enable scheduling for each trade. 
-All dates outside of session 1, 2 or 3 are session 0(winter). </p>
-<p  style="max-width:600px;">It is recommended that the days of the week for scheduling Tow Pilots, Instructors and Field Mangers be selected 
-before updating the Year. If not you will have to re-run "Update year" NOTE each section of this form is processed
-independently of the others. (pressing Update Daily does not Update the Year.) Set up holidays last as they will be
-overwritten when "Update Year" is run. Update year can be run multiple time to add dates. (dates cannot be removed.)
-
+Start by selecting the trades(Tow pilot, Instructor, Field Manager) that are needed on the selected
+days of the week. Also select "OFF" for those trades that are necessary in the Off session(winter).
+Click on "Update Daily" this will save your day/trade preferences but will not update the calendar. These
+settings will be saved year after year.
 </p>
-<p  style="max-width:600px;">Enabled session should be rest each year. This is the flag to 
-enable sign up for duty for each session. 
+<p style="max-width:600px;">
+Next: Verify the session Start and End dates. Suggestions are calculated, but because of yearly calendar
+differences, we may need to adjust these dates. </p>
+<p style="max-width:600px;">
+When satisfied with the dates press "Update Year" this may take a few seconds to complete. It is generating 
+a table for every day of the year and a table for field duty days we need filled. Dates from January 1st to 
+"Session 1 Start" and from "Session 3 End" to January 31st of the net year are treated as "OFF session" or session "0"." We normally do
+not schedule Field Managers or AFMs, but we may schedule Tow pilots and Instructors if we feel the weather is favorable. </p>
+<p style="max-width:600px;">
+"Update Year" can be run multiple times to fill in missed requirements. However it can not remove anything. Once
+entered it can only be removed directly in the database. (And we don't want to do that!) Also it only works for
+THIS year. It can not generate a calendar for next year. However as when the previous year is generated it extends 
+to the end of January of the following year. You have the entire month of January to figure out we need for the new year. 
 </p>
+<p style="max-width:600px;">
+Dates that are outside of normal scheduling, such at holidays or Encampment Week can be added, one at a time,
+with the "Add Holiday" feature. Selet the date, trades required for that day and press "Add Holiday."
+</p>
+<p  style="max-width:600px;">You should disable all sessions at the bottom when creating the calendar for the new year. 
+Uncheck all three session and press "Enable Sessions" Enable Session one at a time as directed by the Operations Manager. 
 
-	
+</p>	
 	<form action="admin-post.php" method="post" id="schedule_setup" align ="left">
 		<input type="hidden" name=action value="schedule_setup">
     		<?php  			
     		if( current_user_can( 'manage_options' ) ) {	
-// Session 1 start date
-         		echo '<div class="hform"><label for session1Start>Session 1 Start:</label>';
-          		echo '<input type="date" id="session1Start" name="session1Start" value="' . $session1Start . '"></div>';
-// Session 2 start date
-         		echo '<div class="hform"><label for session2Start>Session 2 Start:</label>';
-          		echo '<input type="date" id="session2Start" name="session2Start" value="' . $session2Start . '"></div>';
-// Session 3 start date
-         		echo '<div class="hform"><label for session2Start>Session 3 Start:</label>';
-          		echo '<input type="date" id="session3Start" name="session3Start" value="' . $session3Start . '"></div>';                                          
-// Session 3 end date
-         		echo '<div class="hform"><label for session3Start>Session 3 End:</label>';
-          		echo '<input type="date" id="$session3end" name="session3end" value="' . $session3End  . '"></div><br><br>';   
-// days of week for scheduling 
- 				submit_button('Update Year', 'primary', 'selection', true);		
+	
  				echo '<hr>';    
  				echo('<i>Select "OFF" to select trade to be scheduled for the "Off seasion"(winter).</i>') ;    		 
 				$weekly_options =  get_option('cloudbase_tp_weekly' ) ; 
-	// cloutbase_ptp_weekly  is a two dimential array. each row is a trade 
+	// cloudbase_tp_weekly  is a two dimential array. each row is a trade 
 	// each column is a day fo the week, except for the last column which is a flag indicating that 
 	// trade and week days should be carried through the winter "off" (session 0).  			
 
@@ -115,22 +114,17 @@ enable sign up for duty for each session.
 				foreach ($trade_object as $trade ){
 					array_push($tradearray, $trade->trade);  //array_push($tradearray, $trade->id=>$trade->trade);
 				}
-				$numb_trades = sizeof( $tradearray);
-// ntfs: this will be a problem if the trade ids are not in sequencial order in the database!
-//  This is something that will need to be revisited later. 
-// also see in REST/class-field-duty.php (fc=1 option set.)	perhaps easer to insure
-// trade ids are in sequence?!!! 
-     		
+				$numb_trades = sizeof( $tradearray);     		
 				for($j=0; $j < $numb_trades; $j++ ){  
 					if ( isset($weekly_options[$j])) { 
-				  		$tp_options = $weekly_options[$j]; // note 1-6 are weekdays, solt 7 is off session (winter) include switch. 
- 				  	} else {
+				  		$tp_options = $weekly_options[$j]; // note 
+				  	} else {
 				  		foreach ($trade_object as $trade ){
 							array_push($tp_options , '0');  
 						}
 				  	}				  		
            			echo '<br><h4>'. $tradearray[$j].' Schedule: </h4>';         		
- 					for( $i = 0; $i<= $numb_trades; $i++ ){
+ 					for( $i = 0; $i<= 7; $i++ ){
           				echo '<dd id="rr-element" class="hform2">
    							<label for="tpschedule['.$i.']">';
     						if ( $tp_options[$i] == '1' )	{
@@ -142,7 +136,23 @@ enable sign up for duty for each session.
  					}	  					  
  				     echo '<br>';
  				 }								  				 
-				submit_button('Update Daily', 'primary', 'selection', true);						  	         		            		         	          		        		
+				submit_button('Update Daily', 'primary', 'selection', true);
+				echo '<hr>';    
+				// Session 1 start date
+         		echo '<div class="hform"><label for session1Start>Session 1 Start:</label>';
+          		echo '<input type="date" id="session1Start" name="session1Start" value="' . $session1Start . '"></div>';
+// Session 2 start date
+         		echo '<div class="hform"><label for session2Start>Session 2 Start:</label>';
+          		echo '<input type="date" id="session2Start" name="session2Start" value="' . $session2Start . '"></div>';
+// Session 3 start date
+         		echo '<div class="hform"><label for session2Start>Session 3 Start:</label>';
+          		echo '<input type="date" id="session3Start" name="session3Start" value="' . $session3Start . '"></div>';                                          
+// Session 3 end date
+         		echo '<div class="hform"><label for session3Start>Session 3 End:</label>';
+          		echo '<input type="date" id="$session3end" name="session3end" value="' . $session3End  . '"></div><br><br>';   
+// days of week for scheduling 
+ 				submit_button('Update Year', 'primary', 'selection', true);	
+										  	         		            		         	          		        		
      		}
      		wp_nonce_field('schedule_page');  
      		$i=-1;
