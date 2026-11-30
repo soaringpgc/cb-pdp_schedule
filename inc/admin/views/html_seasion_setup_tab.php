@@ -65,14 +65,14 @@
 <h3 align:left>Setup Sessions</h3>
 
 <p style="max-width:600px;">
-If no dates have been set up for this year, Session 1 start will default to the last Saturday in April. 
+If no dates have been set up for this year, Session 1 start will default to the First Saturday in April. 
 Session 3 end will default to the last Sunday in November. Session 2 start and session 3 start will be calculated. 
 Adjust dates as necessary. Select days of the week to enable scheduling for each trade. 
-All dates outside of session 1, 2 or 3 are session 0. </p>
+All dates outside of session 1, 2 or 3 are session 0(winter). </p>
 <p  style="max-width:600px;">It is recommended that the days of the week for scheduling Tow Pilots, Instructors and Field Mangers be selected 
 before updating the Year. If not you will have to re-run "Update year" NOTE each section of this form is processed
 independently of the others. (pressing Update Daily does not Update the Year.) Set up holidays last as they will be
-overwritten when "Update Year" is pressed. 
+overwritten when "Update Year" is run. Update year can be run multiple time to add dates. (dates cannot be removed.)
 
 </p>
 <p  style="max-width:600px;">Enabled session should be rest each year. This is the flag to 
@@ -98,10 +98,14 @@ enable sign up for duty for each session.
           		echo '<input type="date" id="$session3end" name="session3end" value="' . $session3End  . '"></div><br><br>';   
 // days of week for scheduling 
  				submit_button('Update Year', 'primary', 'selection', true);		
- 				echo '<hr>';         		 
+ 				echo '<hr>';    
+ 				echo('<i>Select "OFF" to select trade to be scheduled for the "Off seasion"(winter).</i>') ;    		 
 				$weekly_options =  get_option('cloudbase_tp_weekly' ) ; 
+	// cloutbase_ptp_weekly  is a two dimential array. each row is a trade 
+	// each column is a day fo the week, except for the last column which is a flag indicating that 
+	// trade and week days should be carried through the winter "off" (session 0).  			
 
-         		$weekarray = array ('Sun', 'Mon', 'Tue', 'Wed', 'Thur', 'Fri', 'Sat' ); 
+         		$weekarray = array ('Sun', 'Mon', 'Tue', 'Wed', 'Thur', 'Fri', 'Sat', 'OFF' ); 
 
 				global $wpdb;
  				$table_trade =  $wpdb->prefix . 'cloud_base_trades';
@@ -119,12 +123,11 @@ enable sign up for duty for each session.
      		
 				for($j=0; $j < $numb_trades; $j++ ){  
 					if ( isset($weekly_options[$j])) { 
-				  		$tp_options = $weekly_options[$j]; 
-				  	} else {
+				  		$tp_options = $weekly_options[$j]; // note 1-6 are weekdays, solt 7 is off session (winter) include switch. 
+ 				  	} else {
 				  		foreach ($trade_object as $trade ){
 							array_push($tp_options , '0');  
 						}
-//				  		$tp_options = array ('0', '0', '0', '0', '0', '0', '0',);
 				  	}				  		
            			echo '<br><h4>'. $tradearray[$j].' Schedule: </h4>';         		
  					for( $i = 0; $i<= $numb_trades; $i++ ){

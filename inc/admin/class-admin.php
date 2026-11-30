@@ -181,9 +181,8 @@ class Admin {
 		
 		} elseif( strcmp($match, 'Update Daily') == 0 ){
 			// configure the days of the week to schedule	
-
 			for($k1 = 0; $k1 < $numb_trades; $k1++ ){
-				for($k2 = 0; $k2 < 7; $k2++ ){
+				for($k2 = 0; $k2 < 8; $k2++ ){   // seven days + winter option flag. 8
 					$weekly_options[$k1][$k2] = '0';
 					if(isset($_POST['weekschedule'][$k1][$k2] )){
 						$weekly_options[$k1][$k2] = '1';

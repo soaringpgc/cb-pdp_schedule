@@ -155,9 +155,7 @@ class Calendar extends \Cloud_Base_Rest {
   
 	  	    for ( $j = 0; $j <= sizeof($sessions); $j++) {	// 	
 	  	    	 for($i = $session_dates[$j]; $i <= $session_dates[$j+1] ; $i->modify('+1 day') ) {		  	    	 	  	    	 						 
-  			 	  	$record = array( 'calendar_date'=>  $i->format("Y-m-d"), 'session'=> $sessions[$j]);	 			  	  
-  			 	   	$sql = $wpdb->prepare("SELECT id FROM {$table_name} WHERE `calendar_date` = %s" ,  $i->format("Y-m-d"));		  	    	 
-	  	    	 						  			  	 
+  			 	  	$record = array( 'calendar_date'=>  $i->format("Y-m-d"), 'session'=> $sessions[$j]);	 			  	  	  	    	 						  			  	 
  					// See if the calendar data already exists. 
   			 	   	$sql = $wpdb->prepare("SELECT id FROM {$table_name} WHERE `calendar_date` = %s" ,  $i->format("Y-m-d"));	
 			 	 	$id = $wpdb->get_var($sql); 			 	 				 	 	
@@ -169,21 +167,34 @@ class Calendar extends \Cloud_Base_Rest {
   			 	   		$id = $wpdb->insert_id;  // get the id of the record just inserted. 
   			 	   		$c++;
   			 	   	};	
-// this is a problem if the trads are not sequencial !! need to revist this!
+
    			 		$sql = $wpdb->prepare("SELECT MAX(id)FROM {$trade_name}");	
    			 		$max_t = $wpdb->get_var($sql);  
 					if( $sessions[$j] === '0'){
-						$max_t = 2;		// in off seasion only schedule tow pilot and instructors again dependent on sequence of trades in database!				
-					}	
-			 	 	for ($t = 1 ; $t <= $max_t; $t++ )	{	
-			 	 		if($schedule_days[$t-1][$i->format('w')] == 1 ){ // if the weekday has a schedule flag for this trade create an entry in the field duty table. 
-			 	 			$record = array( 'calendar_id'=>  $id, 'trade'=> $t, 'member_id'=>NULL );				 	 	
-		 	 				$sql = $wpdb->prepare("SELECT id FROM {$field_name} WHERE `calendar_id` = %d  AND `trade` = %d ",  $id, $t);	
-			 	 			$tid = $wpdb->get_var($sql); 			 	 			 	 	
-  			 	   			if ($tid == null ) { // no record in field duty add it for date and trade with no member assigned.   			 	   			
-								$result = $wpdb->insert($field_name, $record);	
-  			 	   			}				 	   	
-  			 	   		}  			 	   		
+						//  off session is treated differently. 
+			 	 		for ($t = 1 ; $t <= $max_t; $t++ )	{	// step throught all of the trades and see if they are needed. 
+			 	 			if($schedule_days[$t-1][7] == 1 ){  // if off session is set add them 
+			 	 				if($schedule_days[$t-1][$i->format('w')] == 1 ){ // if the weekday has a schedule flag for this trade create an entry in the field duty table. 
+			 	 					$record = array( 'calendar_id'=>  $id, 'trade'=> $t, 'member_id'=>NULL );				 	 	
+		 	 						$sql = $wpdb->prepare("SELECT id FROM {$field_name} WHERE `calendar_id` = %d  AND `trade` = %d ",  $id, $t);	
+			 	 					$tid = $wpdb->get_var($sql); 			 	 			 	 	
+  			 	  					if ($tid == null ) { // no record in field duty add it for date and trade with no member assigned.   			 	   			
+ 										$result = $wpdb->insert($field_name, $record);	
+  			 	  					}				 	   	
+  			 	  				}  	
+  			 	  			}	 			 	  					 	  				 	   		
+  			 	  		}
+					} else {	
+			 	 		for ($t = 1 ; $t <= $max_t; $t++ )	{	// step throught all of the trades and see if they are needed. 
+			 	 			if($schedule_days[$t-1][$i->format('w')] == 1 ){ // if the weekday has a schedule flag for this trade create an entry in the field duty table. 
+			 	 				$record = array( 'calendar_id'=>  $id, 'trade'=> $t, 'member_id'=>NULL );				 	 	
+		 	 					$sql = $wpdb->prepare("SELECT id FROM {$field_name} WHERE `calendar_id` = %d  AND `trade` = %d ",  $id, $t);	
+			 	 				$tid = $wpdb->get_var($sql); 			 	 			 	 	
+  			 	  				if ($tid == null ) { // no record in field duty add it for date and trade with no member assigned.   			 	   			
+									$result = $wpdb->insert($field_name, $record);	
+  			 	  				}				 	   	
+  			 	  			}  			 	   		
+  			 	  		}
   			 	   	}	
    			 	 }	
  		    } 
